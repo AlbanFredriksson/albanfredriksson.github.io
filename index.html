@@ -341,21 +341,30 @@
     font-size: clamp(24px, 6.2vw, 64px); font-weight: 300; letter-spacing: -0.02em; line-height: 1.1;
     color: var(--ink); text-decoration: none; cursor: pointer;
     background-image: linear-gradient(var(--accent), var(--accent));
-    background-size: 0% 1px; background-position: 0 100%; background-repeat: no-repeat;
-    transition: background-size .45s cubic-bezier(.4,0,.2,1), color .25s;
+    background-size: 0% 2px; background-position: 0 100%; background-repeat: no-repeat;
+    padding-bottom: 0.12em;
+    transition: background-size .5s cubic-bezier(.4,0,.2,1);
   }
-  .contact-email:hover { background-size: 100% 1px; color: var(--accent); }
+  .contact-email:hover, .contact-email:focus-visible { background-size: 100% 2px; }
   .contact-email .hint {
-    position: absolute; left: 0; top: calc(100% + 14px);
+    position: absolute; left: 0; top: calc(100% + 10px);
+    display: inline-flex; align-items: center; gap: 6px;
     font-size: 0.8rem; font-weight: 400; letter-spacing: 0.02em; color: var(--muted);
     opacity: 0; transform: translateY(-4px); transition: opacity .25s, transform .25s; white-space: nowrap;
   }
-  .contact-email:hover .hint { opacity: 1; transform: none; }
+  .contact-email .hint svg { width: 14px; height: 14px; flex-shrink: 0; display: block; stroke: currentColor; fill: none; stroke-width: 1.8; }
+  .contact-email:hover .hint, .contact-email:focus-visible .hint { opacity: 1; transform: none; }
+  .contact-email .hint .idle, .contact-email .hint .done { display: inline-flex; align-items: center; gap: 7px; }
   .contact-email .hint .done { display: none; color: var(--accent); }
   .contact-email.copied .hint { opacity: 1; transform: none; }
   .contact-email.copied .hint .idle { display: none; }
-  .contact-email.copied .hint .done { display: inline; }
-  .contact-links { display: flex; gap: 32px; margin-top: 2.25rem; }
+  .contact-email.copied .hint .done { display: inline-flex; align-items: center; gap: 6px; }
+  @media (hover: none) { .contact-email .hint { display: none; } }
+  @media (max-width: 760px) {
+    .contact-email { font-size: 34px; line-height: 1.12; }
+    .contact-email .at { display: block; }
+  }
+  .contact-links { display: flex; gap: 32px; margin-top: 3.25rem; }
   .contact-links a {
     display: inline-flex; align-items: center; gap: 8px;
     font-size: 1.25rem; color: var(--ink); text-decoration: none;
@@ -543,7 +552,7 @@
   <section id="contact">
     <div class="contact-inner" id="contactInner">
       <p class="contact-intro">Want to work together? Send me an email.</p>
-      <a class="contact-email" href="mailto:a.fredriksson229@gmail.com" data-copy="a.fredriksson229@gmail.com">a.fredriksson229@gmail.com<span class="hint"><span class="idle">Click to copy</span><span class="done">Copied to clipboard</span></span></a>
+      <a class="contact-email" href="mailto:fredriksson.alban@gmail.com" data-copy="fredriksson.alban@gmail.com">fredriksson.alban<span class="at">@gmail.com</span><span class="hint"><span class="idle"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>Click to copy</span><span class="done"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Copied to clipboard</span></span></a>
       <div class="contact-links">
         <a href="https://www.linkedin.com/in/alban-fredriksson-b3a332230/" target="_blank" rel="noopener">LinkedIn <svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         <a href="cv.pdf" target="_blank" rel="noopener">CV <svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -803,7 +812,7 @@ render();
   const y = document.getElementById('year'); if (y) y.textContent = new Date().getFullYear();
   document.querySelectorAll('[data-copy]').forEach(el => {
     el.addEventListener('click', e => {
-      if (!navigator.clipboard) return;           // fall back to mailto
+      if (!navigator.clipboard || matchMedia('(hover: none)').matches) return; // touch: open mail app
       e.preventDefault();
       navigator.clipboard.writeText(el.dataset.copy).then(() => {
         el.classList.add('copied');
