@@ -439,6 +439,45 @@
     .contact-inner { padding: 4rem 24px; }
   }
 
+  /* ── OTHER PROJECTS ── */
+  .other { max-width: 980px; margin: 0 auto; padding: 40px 40px 120px; }
+  .other h2 {
+    font-family: 'Host Grotesk', sans-serif;
+    font-size: 48px; font-weight: 300; letter-spacing: -0.01em;
+    line-height: 1.05; color: var(--ink); margin-bottom: 32px;
+  }
+  .other-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+  .other-card { display: flex; flex-direction: column; text-decoration: none; color: inherit; }
+  .other-media {
+    position: relative; aspect-ratio: 16/10; border-radius: var(--card-radius);
+    overflow: hidden; background: #05070b;
+  }
+  .other-media video, .other-media img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    transition: transform .4s ease;
+  }
+  .other-card:hover .other-media video { transform: scale(1.03); }
+  .other-card h3 {
+    font-family: 'Host Grotesk', sans-serif;
+    font-size: 18px; font-weight: 500; letter-spacing: -0.01em;
+    color: var(--ink); margin: 16px 0 6px;
+  }
+  .other-card p { font-size: 1rem; line-height: 1.7; color: var(--ink-soft); }
+  .other-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .other-tags span {
+    font-size: 0.72rem; font-weight: 500; letter-spacing: 0.06em;
+    color: var(--muted); border: 1px solid rgba(0,0,0,0.1);
+    border-radius: 999px; padding: 4px 10px;
+  }
+  .other-card .view-project { margin-top: 16px; }
+  .other-card:hover .view-project { gap: 12px; }
+  .other-card:hover .view-project svg { transform: translate(2px,-2px); }
+  @media (max-width: 760px) {
+    .other { padding: 24px 24px 80px; }
+    .other h2 { font-size: 34px; }
+    .other-grid { grid-template-columns: 1fr; gap: 40px; }
+  }
+
 </style>
 </head>
 <body>
@@ -499,6 +538,24 @@
           <a class="view-project" href="#">View project <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         </div>
       </div>
+    </div>
+  </section>
+
+
+  <!-- Other projects -->
+  <section class="other" id="other">
+    <span class="section-eyebrow">Other</span>
+    <h2>Other projects</h2>
+    <div class="other-grid">
+      <a class="other-card" href="https://albanfredriksson.github.io/parfym/" target="_blank" rel="noopener">
+        <div class="other-media">
+          <video src="other/nordljus.mp4" poster="other/nordljus_poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Nordljus website preview"></video>
+        </div>
+        <h3>Nordljus</h3>
+        <p>A fictional perfume brand. Bottles modelled and rendered in Blender, website built around a scroll-driven image sequence.</p>
+        <div class="other-tags"><span>Blender</span><span>3D</span><span>HTML/CSS/JS</span></div>
+        <span class="view-project">View live site <svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </a>
     </div>
   </section>
 
