@@ -239,19 +239,6 @@
   .after { max-width: 980px; margin: 0 auto; padding: 40px 40px 220px; }
   .after p { color: var(--muted); max-width: 560px; line-height: 1.6; }
 
-  /* ── SECTION EYEBROWS ── */
-  .section-eyebrow {
-    font-family: 'Host Grotesk', sans-serif;
-    display: block;
-    font-size: 0.72rem; font-weight: 500;
-    letter-spacing: 0.18em; text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 1.25rem;
-  }
-  #projectsEyebrow {
-    opacity: var(--h2-op, 0);
-    transform: translateY(calc((1 - var(--h2-op, 0)) * 16px));
-  }
 
   /* ── SEPARATOR ── */
   .section-sep {
@@ -291,12 +278,7 @@
     transition: opacity 0.7s 0.25s, transform 0.7s 0.25s;
   }
   .about-left.in-view .about-title,
-  .about-left.in-view .about-bio,
-  .about-left.in-view .section-eyebrow { opacity: 1; transform: translateY(0); }
-  .about-left .section-eyebrow {
-    opacity: 0; transform: translateY(16px);
-    transition: opacity 0.7s, transform 0.7s;
-  }
+  .about-left.in-view .about-bio { opacity: 1; transform: translateY(0); }
   .about-copyright {
     font-family: 'Host Grotesk', sans-serif;
     font-size: 0.8rem; color: var(--muted);
@@ -439,43 +421,45 @@
     .contact-inner { padding: 4rem 24px; }
   }
 
-  /* ── OTHER PROJECTS ── */
-  .other { max-width: 980px; margin: 0 auto; padding: 40px 40px 120px; }
+  /* ── OTHER WORK (secondary, smaller than My projects) ── */
+  .other { max-width: 980px; margin: 0 auto; padding: 96px 40px 120px; }
   .other h2 {
     font-family: 'Host Grotesk', sans-serif;
-    font-size: 48px; font-weight: 300; letter-spacing: -0.01em;
-    line-height: 1.05; color: var(--ink); margin-bottom: 32px;
+    font-size: 32px; font-weight: 300; letter-spacing: -0.01em;
+    line-height: 1.1; color: var(--ink); margin-bottom: 24px;
   }
-  .other-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+  .other-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
   .other-card { display: flex; flex-direction: column; text-decoration: none; color: inherit; }
   .other-media {
-    position: relative; aspect-ratio: 16/10; border-radius: var(--card-radius);
-    overflow: hidden; background: #05070b;
+    position: relative; aspect-ratio: 16/10; border-radius: 12px;
+    overflow: hidden; background: #f0f0f2;
   }
   .other-media video, .other-media img {
     width: 100%; height: 100%; object-fit: cover; display: block;
     transition: transform .4s ease;
   }
-  .other-card:hover .other-media video { transform: scale(1.03); }
+  .other-card:hover .other-media video,
+  .other-card:hover .other-media img { transform: scale(1.03); }
   .other-card h3 {
+    display: flex; align-items: center; gap: 6px;
     font-family: 'Host Grotesk', sans-serif;
-    font-size: 18px; font-weight: 500; letter-spacing: -0.01em;
-    color: var(--ink); margin: 16px 0 6px;
+    font-size: 15px; font-weight: 500; letter-spacing: -0.01em;
+    color: var(--ink); margin: 12px 0 2px;
   }
-  .other-card p { font-size: 1rem; line-height: 1.7; color: var(--ink-soft); }
-  .other-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-  .other-tags span {
-    font-size: 0.72rem; font-weight: 500; letter-spacing: 0.06em;
-    color: var(--muted); border: 1px solid rgba(0,0,0,0.1);
-    border-radius: 999px; padding: 4px 10px;
+  .other-card h3 svg {
+    width: 12px; height: 12px; stroke: var(--muted); fill: none; stroke-width: 2;
+    transition: transform .25s ease, stroke .25s ease;
   }
-  .other-card .view-project { margin-top: 16px; }
-  .other-card:hover .view-project { gap: 12px; }
-  .other-card:hover .view-project svg { transform: translate(2px,-2px); }
+  .other-card:hover h3 svg { transform: translate(2px,-2px); stroke: var(--accent); }
+  .other-card p { font-size: 0.85rem; line-height: 1.5; color: var(--muted); }
+  /* placeholder cards – replace with real projects */
+  .other-card.placeholder { pointer-events: none; }
+  .other-card.placeholder .other-media { background: #f3f2f0; border: 1px dashed rgba(0,0,0,0.12); }
+  @media (max-width: 900px) { .other-grid { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 760px) {
-    .other { padding: 24px 24px 80px; }
-    .other h2 { font-size: 34px; }
-    .other-grid { grid-template-columns: 1fr; gap: 40px; }
+    .other { padding: 64px 24px 80px; }
+    .other h2 { font-size: 26px; }
+    .other-grid { gap: 24px 16px; }
   }
 
 </style>
@@ -505,7 +489,6 @@
   </section>
 
   <section class="making" id="projects">
-    <span class="section-eyebrow" id="projectsEyebrow">Projects</span>
     <h2 id="makingTitle">My <em>projects</em></h2>
     <div class="card-grid" id="grid">
       <div class="slot">
@@ -542,19 +525,34 @@
   </section>
 
 
-  <!-- Other projects -->
+  <!-- Other work -->
   <section class="other" id="other">
-    <span class="section-eyebrow">Other</span>
-    <h2>Other projects</h2>
+    <h2>Other work</h2>
     <div class="other-grid">
       <a class="other-card" href="https://albanfredriksson.github.io/parfym/" target="_blank" rel="noopener">
         <div class="other-media">
-          <video src="other/nordljus.mp4" poster="other/nordljus_poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Nordljus website preview"></video>
+          <video src="other/nordljus.mp4" poster="other/nordljus_poster.jpg" muted loop playsinline preload="metadata" aria-label="Nordljus website preview"></video>
         </div>
-        <h3>Nordljus</h3>
-        <p>A fictional perfume brand. Bottles modelled and rendered in Blender, website built around a scroll-driven image sequence.</p>
-        <div class="other-tags"><span>Blender</span><span>3D</span><span>HTML/CSS/JS</span></div>
-        <span class="view-project">View live site <svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <h3>Nordljus <svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round"/></svg></h3>
+        <p>Fictional perfume brand, 3D in Blender</p>
+      </a>
+      <!-- Placeholder 1: replace href, image, title and text -->
+      <a class="other-card placeholder" href="#" aria-hidden="true">
+        <div class="other-media"></div>
+        <h3>Project name <svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round"/></svg></h3>
+        <p>Short description of the project.</p>
+      </a>
+      <!-- Placeholder 2: replace href, image, title and text -->
+      <a class="other-card placeholder" href="#" aria-hidden="true">
+        <div class="other-media"></div>
+        <h3>Project name <svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round"/></svg></h3>
+        <p>Short description of the project.</p>
+      </a>
+      <!-- Placeholder 3: replace href, image, title and text -->
+      <a class="other-card placeholder" href="#" aria-hidden="true">
+        <div class="other-media"></div>
+        <h3>Project name <svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round"/></svg></h3>
+        <p>Short description of the project.</p>
       </a>
     </div>
   </section>
@@ -573,7 +571,6 @@
     <div class="about-orb" id="aboutOrb"></div>
     <div class="about-inner">
       <div class="about-left" id="aboutLeft">
-        <span class="section-eyebrow">About</span>
         <h2 class="about-title">I design with<br><em>curiosity first</em></h2>
         <p class="about-bio">I'm a UX designer with a background in cognitive psychology and a passion for turning messy, complex problems into experiences that feel obvious in retrospect. I work closely with researchers, engineers, and stakeholders to find the signal in the noise.</p>
       </div>
@@ -589,7 +586,6 @@
   <!-- Contact Section -->
   <section id="contact">
     <div class="contact-inner" id="contactInner">
-      <span class="section-eyebrow">Contact</span>
       <h2 class="contact-title">Get in touch</h2>
       <p class="contact-sub">Feel free to reach out via email or connect with me on LinkedIn.</p>
       <div class="contact-links">
@@ -689,7 +685,6 @@ const cards = [...document.querySelectorAll('.card')];
 const slotImgs = [...document.querySelectorAll('.slot-img')];
 const captions = [...document.querySelectorAll('.slot-caption')];
 const makingTitle = document.getElementById('makingTitle');
-const projectsEyebrow = document.getElementById('projectsEyebrow');
 const hero  = document.querySelector('.hero');
 
 slotImgs.forEach((slot, i) => {
@@ -751,7 +746,6 @@ function render() {
 
   // heading fades in as the cards travel down into place
   makingTitle.style.setProperty('--h2-op', easeInOut(clamp((progress - 0.45) / 0.4, 0, 1)));
-  projectsEyebrow.style.setProperty('--h2-op', easeInOut(clamp((progress - 0.45) / 0.4, 0, 1)));
 
   cards.forEach((card, i) => {
     const a = H.pos[i];
@@ -857,6 +851,21 @@ render();
   new IntersectionObserver(([e]) => {
     if (e.isIntersecting) { inner.classList.add('in-view'); }
   }, { threshold: 0.2 }).observe(inner);
+})();
+/* ── OTHER WORK: play preview video on hover (desktop) / when visible (touch) ── */
+(function() {
+  const vids = document.querySelectorAll('.other-media video');
+  if (!vids.length) return;
+  const touch = matchMedia('(hover: none)').matches;
+  vids.forEach(v => {
+    const card = v.closest('.other-card');
+    if (touch) {
+      new IntersectionObserver(([e]) => { e.isIntersecting ? v.play().catch(()=>{}) : v.pause(); }, { threshold: 0.5 }).observe(v);
+    } else {
+      card.addEventListener('mouseenter', () => v.play().catch(()=>{}));
+      card.addEventListener('mouseleave', () => { v.pause(); v.currentTime = 0; });
+    }
+  });
 })();
 </script>
 </body>
