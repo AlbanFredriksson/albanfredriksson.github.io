@@ -326,99 +326,55 @@
   }
 
   @keyframes bob { 0%,100%{transform:translate(-50%,0)} 50%{transform:translate(-50%,6px)} }
-  /* ── CONTACT SECTION ── */
-  #contact {
-    position: relative;
-    overflow: hidden;
-    background: var(--bg);
-    padding: 0;
-  }
-
-  #contact::before { display: none; }
-  #contact::after { display: none; }
-
+  /* ── CONTACT (A: email as headline) ── */
+  #contact { background: var(--bg); }
   .contact-inner {
-    position: relative; z-index: 1;
-    max-width: 980px; margin: 0 auto;
-    padding: 8rem 40px;
-    display: flex; flex-direction: column; align-items: flex-start;
+    max-width: 980px; margin: 0 auto; padding: 8rem 40px 3rem;
     opacity: 0; transform: translateY(24px);
     transition: opacity 0.8s ease, transform 0.8s ease;
   }
   .contact-inner.in-view { opacity: 1; transform: translateY(0); }
-
-  .contact-title {
+  .contact-intro { font-size: 1rem; line-height: 1.7; color: var(--ink-soft); margin-bottom: 1rem; }
+  .contact-email {
+    position: relative; display: inline-block;
     font-family: 'Host Grotesk', sans-serif;
-    font-size: 68px; font-weight: 300; line-height: 1.0;
-    letter-spacing: -0.01em; color: var(--ink);
-    margin-bottom: 1rem;
+    font-size: clamp(24px, 6.2vw, 64px); font-weight: 300; letter-spacing: -0.02em; line-height: 1.1;
+    color: var(--ink); text-decoration: none; cursor: pointer;
+    background-image: linear-gradient(var(--accent), var(--accent));
+    background-size: 0% 1px; background-position: 0 100%; background-repeat: no-repeat;
+    transition: background-size .45s cubic-bezier(.4,0,.2,1), color .25s;
   }
-  .contact-sub {
-    font-family: 'Host Grotesk', sans-serif;
-    font-size: 1rem; line-height: 1.7;
-    color: var(--ink-soft);
-    max-width: 420px; margin-bottom: 2.5rem;
+  .contact-email:hover { background-size: 100% 1px; color: var(--accent); }
+  .contact-email .hint {
+    position: absolute; left: 0; top: calc(100% + 14px);
+    font-size: 0.8rem; font-weight: 400; letter-spacing: 0.02em; color: var(--muted);
+    opacity: 0; transform: translateY(-4px); transition: opacity .25s, transform .25s; white-space: nowrap;
   }
-
-  .contact-links {
-    display: flex; flex-direction: row; gap: 1rem; flex-wrap: wrap;
+  .contact-email:hover .hint { opacity: 1; transform: none; }
+  .contact-email .hint .done { display: none; color: var(--accent); }
+  .contact-email.copied .hint { opacity: 1; transform: none; }
+  .contact-email.copied .hint .idle { display: none; }
+  .contact-email.copied .hint .done { display: inline; }
+  .contact-links { display: flex; gap: 32px; margin-top: 2.25rem; }
+  .contact-links a {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 1.25rem; color: var(--ink); text-decoration: none;
+    padding-bottom: 3px; border-bottom: 1px solid rgba(0,0,0,0.18);
+    transition: color .25s, border-color .25s;
   }
-  .contact-link {
-    display: inline-flex; align-items: center; gap: 1rem;
-    text-decoration: none;
-    color: var(--ink);
-    font-family: 'Host Grotesk', sans-serif;
-    font-size: 1rem; font-weight: 400;
-    padding: 1rem 1.4rem;
-    border: 1px solid rgba(194, 65, 12, 0.25);
-    border-radius: 14px;
-    backdrop-filter: blur(8px);
-    background: transparent;
-    transition: background 0.25s, border-color 0.25s, transform 0.25s, gap 0.25s;
+  .contact-links a svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; transition: transform .25s; }
+  .contact-links a:hover { color: var(--accent); border-color: var(--accent); }
+  .contact-links a:hover svg { transform: translate(2px,-2px); }
+  .contact-meta {
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    margin-top: 5rem; padding-top: 1.5rem; border-top: 1px solid rgba(0,0,0,0.08);
+    font-size: 0.85rem; color: var(--muted);
   }
-  .contact-link:hover {
-    background: rgba(194, 65, 12, 0.04);
-    border-color: rgba(194, 65, 12, 0.5);
-    transform: translateY(-2px);
-    gap: 1.3rem;
-  }
-  .contact-link-icon {
-    width: 42px; height: 42px; border-radius: 10px;
-    background: rgba(0,0,0,0.06);
-    display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0;
-    transition: background 0.25s;
-  }
-  .contact-link:hover .contact-link-icon { background: rgba(0,0,0,0.08); }
-  .contact-link-icon svg {
-    width: 20px; height: 20px;
-    stroke: var(--ink); fill: none; stroke-width: 1.6;
-  }
-  .contact-link-text { display: flex; flex-direction: column; }
-  .contact-link-label {
-    font-family: 'Host Grotesk', sans-serif;
-    font-size: 0.75rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase;
-    color: var(--muted); margin-bottom: 2px;
-  }
-  .contact-link-value { font-size: 1rem; font-weight: 500; color: var(--ink); }
-
-  /* ripple on click */
-  .contact-ripple {
-    position: absolute; border-radius: 50%;
-    width: 10px; height: 10px;
-    background: rgba(0,0,0,0.08);
-    transform: translate(-50%, -50%) scale(0);
-    animation: rippleOut 0.8s ease-out forwards;
-    pointer-events: none; z-index: 0;
-  }
-  @keyframes rippleOut {
-    to { transform: translate(-50%, -50%) scale(60); opacity: 0; }
-  }
-
   @media (max-width: 760px) {
-    .contact-links { flex-direction: column; }
-    .contact-link { width: 100%; }
-    .contact-inner { padding: 4rem 24px; }
+    .contact-inner { padding: 5rem 24px 2.5rem; }
+    .contact-links { gap: 24px; margin-top: 1.75rem; }
+    .contact-links a { font-size: 1.1rem; }
+    .contact-meta { margin-top: 3.5rem; }
   }
 
   /* ── OTHER WORK (secondary, smaller than My projects) ── */
@@ -586,29 +542,16 @@
   <!-- Contact Section -->
   <section id="contact">
     <div class="contact-inner" id="contactInner">
-      <h2 class="contact-title">Get in touch</h2>
-      <p class="contact-sub">Feel free to reach out via email or connect with me on LinkedIn.</p>
+      <p class="contact-intro">Want to work together? Send me an email.</p>
+      <a class="contact-email" href="mailto:a.fredriksson229@gmail.com" data-copy="a.fredriksson229@gmail.com">a.fredriksson229@gmail.com<span class="hint"><span class="idle">Click to copy</span><span class="done">Copied to clipboard</span></span></a>
       <div class="contact-links">
-        <a href="mailto:a.fredriksson229@gmail.com" class="contact-link">
-          <div class="contact-link-icon">
-            <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="2,4 12,13 22,4"/></svg>
-          </div>
-          <div class="contact-link-text">
-            <span class="contact-link-label">Email</span>
-            <span class="contact-link-value">a.fredriksson229@gmail.com</span>
-          </div>
-        </a>
-        <a href="https://www.linkedin.com/in/alban-fredriksson-b3a332230/" target="_blank" class="contact-link">
-          <div class="contact-link-icon">
-            <svg viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
-          </div>
-          <div class="contact-link-text">
-            <span class="contact-link-label">LinkedIn</span>
-            <span class="contact-link-value">My LinkedIn profile</span>
-          </div>
-        </a>
+        <a href="https://www.linkedin.com/in/alban-fredriksson-b3a332230/" target="_blank" rel="noopener">LinkedIn <svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a href="cv.pdf" target="_blank" rel="noopener">CV <svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       </div>
-      <p class="about-copyright">© 2025 Alban Fredriksson</p>
+      <div class="contact-meta">
+        <span>Gothenburg, Sweden</span>
+        <span>© <span id="year">2026</span> Alban Fredriksson</span>
+      </div>
     </div>
   </section>
 
@@ -831,20 +774,8 @@ render();
 /* ── ABOUT: TYPEWRITER ── */
 
 
-/* ── CONTACT: RIPPLE ── */
+/* ── CONTACT ── */
 (function() {
-  const section = document.getElementById('contact');
-  if (!section) return;
-  section.addEventListener('click', e => {
-    const rect = section.getBoundingClientRect();
-    const ripple = document.createElement('span');
-    ripple.className = 'contact-ripple';
-    ripple.style.left = (e.clientX - rect.left) + 'px';
-    ripple.style.top  = (e.clientY - rect.top)  + 'px';
-    section.appendChild(ripple);
-    ripple.addEventListener('animationend', () => ripple.remove());
-  });
-
   /* scroll reveal */
   const inner = document.getElementById('contactInner');
   if (!inner) return;
@@ -865,6 +796,20 @@ render();
       card.addEventListener('mouseenter', () => v.play().catch(()=>{}));
       card.addEventListener('mouseleave', () => { v.pause(); v.currentTime = 0; });
     }
+  });
+})();
+/* ── CONTACT: copy email + year ── */
+(function() {
+  const y = document.getElementById('year'); if (y) y.textContent = new Date().getFullYear();
+  document.querySelectorAll('[data-copy]').forEach(el => {
+    el.addEventListener('click', e => {
+      if (!navigator.clipboard) return;           // fall back to mailto
+      e.preventDefault();
+      navigator.clipboard.writeText(el.dataset.copy).then(() => {
+        el.classList.add('copied');
+        clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('copied'), 1800);
+      });
+    });
   });
 })();
 </script>
