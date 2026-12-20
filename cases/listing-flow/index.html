@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Listing tool for brokers · Alban Fredriksson</title>
+<meta name="description" content="Case study: redesigning the tool real estate brokers use to publish listings on Bovision.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #ffffff;
+    --ink: #1a1714;
+    --ink-soft: #3d3830;
+    --muted: #8a847e;
+    --line: rgba(0,0,0,0.09);
+    --accent: #c2410c;
+    --panel: #f4f5f7;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Host Grotesk', sans-serif;
+    background: var(--bg); color: var(--ink-soft);
+    font-size: 17px; line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+
+  /* nav */
+  nav {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(255,255,255,0.92); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner {
+    max-width: 1120px; margin: 0 auto; padding: 18px 40px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.9rem;
+  }
+  .nav-inner a { text-decoration: none; color: var(--ink); }
+  .nav-inner a:hover { color: var(--accent); }
+  .back { display: inline-flex; align-items: center; gap: 8px; }
+  .back svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; transition: transform .25s; }
+  .back:hover svg { transform: translateX(-3px); }
+
+  /* layout */
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 40px; }
+  .text { max-width: 680px; }
+
+  header.case { padding-top: 96px; padding-bottom: 56px; }
+  header.case h1 {
+    font-size: clamp(34px, 5vw, 56px); font-weight: 300; line-height: 1.08;
+    letter-spacing: -0.02em; color: var(--ink); max-width: 820px;
+  }
+  header.case .lead { margin-top: 24px; font-size: 1.2rem; line-height: 1.6; max-width: 640px; }
+
+  .meta {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px;
+    margin-top: 56px; padding-top: 28px; border-top: 1px solid var(--line);
+    font-size: 0.95rem; line-height: 1.55;
+  }
+  .meta dt { color: var(--muted); font-size: 0.85rem; margin-bottom: 6px; }
+  .meta dd { color: var(--ink); }
+
+  figure { margin: 56px 0; }
+  figure img {
+    width: 100%; height: auto; display: block;
+    border-radius: 14px; border: 1px solid var(--line);
+    background: var(--panel);
+  }
+  figure.narrow { max-width: 880px; }
+  figcaption { margin-top: 14px; font-size: 0.88rem; color: var(--muted); max-width: 680px; line-height: 1.55; }
+
+  section.block { padding-top: 72px; padding-bottom: 72px; border-top: 1px solid var(--line); }
+  section.block:first-of-type { border-top: 0; }
+  h2 {
+    font-size: clamp(26px, 3vw, 34px); font-weight: 400; line-height: 1.2;
+    letter-spacing: -0.01em; color: var(--ink); margin-bottom: 24px;
+  }
+  h3 { font-size: 1.15rem; font-weight: 500; color: var(--ink); margin: 40px 0 10px; }
+  p + p { margin-top: 16px; }
+  ul.plain { margin: 16px 0 0 0; padding-left: 20px; }
+  ul.plain li { margin-top: 8px; }
+  ul.plain li::marker { color: var(--muted); }
+  strong { font-weight: 500; color: var(--ink); }
+
+  .findings { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 48px; margin-top: 32px; }
+  .findings div { padding-top: 16px; border-top: 1px solid var(--line); }
+  .findings b { display: block; font-weight: 500; color: var(--ink); margin-bottom: 4px; }
+  .findings p { font-size: 0.97rem; }
+
+  .decision { display: grid; grid-template-columns: 56px 1fr; gap: 0 8px; margin-top: 56px; }
+  .decision .n { font-size: 0.95rem; color: var(--muted); padding-top: 3px; font-variant-numeric: tabular-nums; }
+  .decision h3 { margin-top: 0; }
+  .decision figure { grid-column: 1 / -1; margin: 28px 0 0; max-width: 920px; }
+
+  .steps { list-style: none; margin-top: 32px; counter-reset: s; }
+  .steps li {
+    display: grid; grid-template-columns: 160px 1fr; gap: 24px;
+    padding: 20px 0; border-top: 1px solid var(--line);
+  }
+  .steps li:last-child { border-bottom: 1px solid var(--line); }
+  .steps .when { color: var(--muted); font-size: 0.92rem; padding-top: 2px; }
+  .steps b { display: block; font-weight: 500; color: var(--ink); }
+
+  .status { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 32px; }
+  .status div { background: var(--panel); border-radius: 12px; padding: 22px 24px; font-size: 0.95rem; line-height: 1.6; }
+  .status b { display: block; font-weight: 500; color: var(--ink); margin-bottom: 8px; }
+
+  footer.case {
+    padding-top: 72px; padding-bottom: 56px; border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+  }
+  footer.case a { color: var(--ink); text-decoration: none; font-size: 1.2rem; display: inline-flex; gap: 10px; align-items: center; }
+  footer.case a:hover { color: var(--accent); }
+  footer.case svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+  footer.case small { color: var(--muted); font-size: 0.85rem; }
+
+  @media (max-width: 860px) {
+    .meta { grid-template-columns: 1fr 1fr; }
+    .findings { grid-template-columns: 1fr; }
+    .status { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    body { font-size: 16px; }
+    .wrap, .nav-inner { padding-left: 22px; padding-right: 22px; }
+    header.case { padding-top: 56px; padding-bottom: 40px; }
+    .meta { margin-top: 40px; }
+    figure { margin: 36px 0; }
+    figure img { border-radius: 10px; }
+    section.block { padding-top: 52px; padding-bottom: 52px; }
+    .decision { grid-template-columns: 1fr; }
+    .decision .n { padding: 0 0 6px; }
+    .steps li { grid-template-columns: 1fr; gap: 4px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a class="back" href="../../#projects"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>Alban Fredriksson</a>
+    <a href="../../#contact">Contact</a>
+  </div>
+</nav>
+
+<main>
+  <header class="case wrap">
+    <h1>Redesigning how real estate brokers publish listings on Bovision</h1>
+    <p class="lead">Brokers without an automatic feed add their listings by hand, in a form that had grown without a plan. I redesigned it into a six-step flow that works for every property type, in Sweden and abroad.</p>
+
+    <dl class="meta">
+      <div><dt>Role</dt><dd>Sole UX designer. Research, UX, UI, prototyping and handoff</dd></div>
+      <div><dt>Team</dt><dd>Marketing, developers and the CEO at Bovision</dd></div>
+      <div><dt>Timeline</dt><dd>October – December 2026</dd></div>
+      <div><dt>Status</dt><dd>First flow in development</dd></div>
+    </dl>
+  </header>
+
+  <div class="wrap">
+    <figure style="margin-top:0">
+      <picture>
+        <source media="(max-width: 600px)" srcset="plats_m.webp" width="820" height="1256">
+        <img src="plats.webp" width="1440" height="1256" alt="Step 1 of the new flow: the broker searches for the street address and the rest of the location fields fill in automatically, with a map below.">
+      </picture>
+    </figure>
+  </div>
+
+  <section class="block wrap">
+    <div class="text">
+      <h2>The problem</h2>
+      <p>Bovision is a property portal with listings from Sweden and around 15 other countries. Most Swedish brokers send their listings automatically from their own systems. The ones who use the manual tool are smaller offices, new-build projects, commercial properties and, above all, brokers with homes abroad.</p>
+      <p>The tool had grown piece by piece. Price and tenure came late in the flow, status and scheduling sat in different places, and brokers had to type in things the system should already know, like coordinates, municipality and country code. Some fields were never shown in the listing at all. Limits on images and listings weren’t visible until the broker hit them.</p>
+      <p><strong>Goal:</strong> a broker should be able to publish a correct listing quickly, whatever the property type or country, and only fill in what is actually used.</p>
+      <p>The assignment started as a few days of improvement suggestions. It grew into a full redesign with handoff to development.</p>
+    </div>
+  </section>
+
+  <section class="block wrap">
+    <div class="text">
+      <h2>Research</h2>
+      <ul class="plain">
+        <li><strong>Walkthrough of the current tool</strong> in the test environment, which gave a prioritised list of around 20 problems.</li>
+        <li><strong>Interview with the marketing team</strong>, who publish listings themselves and handle brokers’ complaints. I asked them to show me in the system instead of just telling, and kept their own experience apart from what they’d heard from brokers.</li>
+        <li><strong>Support emails</strong> from brokers. Few, but concrete.</li>
+        <li><strong>Questions to the developers</strong> about the data model, country rules, drafts, validation and what is shared with the automatic import.</li>
+        <li><strong>Other products:</strong> Hemnet, Booli, Idealista, Airbnb’s host flow and the brokers’ own systems.</li>
+      </ul>
+      <p style="margin-top:20px">I didn’t reach brokers directly, only through marketing. Given the time frame it was a deliberate trade-off, but it means the brokers’ voice came second hand.</p>
+    </div>
+
+    <div class="findings">
+      <div><b>The steps worked</b><p>The basic step-by-step structure was understood and worth keeping.</p></div>
+      <div><b>Things were in the wrong place</b><p>Price, tenure and energy rating belonged early. Status and scheduling were spread out, and pausing a listing was awkward.</p></div>
+      <div><b>Too much was required</b><p>Only living area and number of rooms really needed to be mandatory. Plot size and running costs could be optional.</p></div>
+      <div><b>Address should do the work</b><p>Search or drop a pin, and fill in country, city and municipality automatically. Hiding the exact address was wanted for homes abroad.</p></div>
+      <div><b>Limits came as a surprise</b><p>Brokers didn’t know how many images or listings they could publish until they were stopped.</p></div>
+      <div><b>The PDF export could go</b><p>What they wanted was a proper summary and a preview to share with the seller.</p></div>
+    </div>
+  </section>
+
+  <section class="block wrap">
+    <div class="text">
+      <h2>One form, many countries</h2>
+      <p>The hardest part wasn’t a single screen. It was that almost every field depends on the property type and the country. Rooms are counted differently, some countries don’t allow the exact address to be shown, and a listing abroad can’t always use the address as its headline.</p>
+      <p>So before designing more screens, I defined every field per property type in tables, marked as required, optional, conditional or hidden. The rule for listings abroad became simple: the Swedish fields for that type, minus the ones that only apply in Sweden, plus the ones that only apply abroad.</p>
+    </div>
+    <figure>
+      <img src="wireframe.webp" width="1852" height="1154" loading="lazy" alt="Greyscale wireframe of the details step, with a note listing each field and whether it is required, optional, conditional or hidden.">
+      <figcaption>Wireframes in greyscale, with the field rules next to each step. Reviewing my own prototype against these tables found 21 things to fix.</figcaption>
+    </figure>
+  </section>
+
+  <section class="block wrap">
+    <div class="text">
+      <h2>Key decisions</h2>
+    </div>
+
+    <div class="decision">
+      <span class="n">01</span>
+      <div class="text">
+        <h3>Sweden or abroad comes first</h3>
+        <p>Nearly every field depends on the country, so the choice is made at the start and shapes the rest of the flow. The interface itself is always in Swedish.</p>
+      </div>
+    </div>
+
+    <div class="decision">
+      <span class="n">02</span>
+      <div class="text">
+        <h3>The address fills in the rest</h3>
+        <p>The broker searches for the street address and postcode, city, municipality and area are filled in. Coordinates and country code disappeared as fields. Listings abroad get the option to hide the exact address, and there is a separate state for when an address can’t be found, which is common for new builds and rural homes.</p>
+      </div>
+    </div>
+
+    <div class="decision">
+      <span class="n">03</span>
+      <div class="text">
+        <h3>A field only exists if it’s used</h3>
+        <p>A piece of information is only asked for if it’s shown in the listing, and preferably if buyers can filter on it. This rule settled many discussions quickly and removed fields nobody missed.</p>
+      </div>
+    </div>
+
+    <div class="decision">
+      <span class="n">04</span>
+      <div class="text">
+        <h3>Few required fields, and clear errors</h3>
+        <p>Only what is truly needed is mandatory. Errors show next to the field instead of in a summary box, the page scrolls to the first one, and the button bar shows how many are missing. Year built can be marked as approximate, shown as “ca 1970”.</p>
+      </div>
+      <figure>
+        <img src="fel.webp" width="1120" height="1107" loading="lazy" alt="The details step with two required fields marked in red and short error messages beneath them.">
+      </figure>
+    </div>
+
+    <div class="decision">
+      <span class="n">05</span>
+      <div class="text">
+        <h3>Media that shows the limits up front</h3>
+        <p>The broker sees straight away how many images the listing can hold, reorders them by dragging, and gets an error if the resolution is too low. Floor plans and documents are uploaded separately, since they appear as their own buttons in the listing.</p>
+      </div>
+      <figure>
+        <img src="media.webp" width="1120" height="697" loading="lazy" alt="The media step showing 8 of 25 images, an upload in progress and one image rejected for low resolution.">
+      </figure>
+    </div>
+
+    <div class="decision">
+      <span class="n">06</span>
+      <div class="text">
+        <h3>A preview instead of a PDF</h3>
+        <p>The last step shows the listing card as it will appear in search results, a summary of every step with a shortcut back to edit, and a link the broker can send to the seller before publishing.</p>
+      </div>
+      <figure>
+        <img src="publicera.webp" width="1120" height="907" loading="lazy" alt="The publish step with a preview of the listing card and a summary of the details entered in each step.">
+      </figure>
+    </div>
+  </section>
+
+  <section class="block wrap">
+    <div class="text">
+      <h2>Process</h2>
+      <p>My colleagues aren’t used to Figma, so I built a clickable HTML prototype early. It was easier for them to react to something they could click through than to frames on a canvas.</p>
+    </div>
+    <ol class="steps">
+      <li><span class="when">October</span><div><b>Plan and research</b>Project plan, interview guide, questions for the developers and the interview with marketing.</div></li>
+      <li><span class="when">October</span><div><b>First sketches</b>Step indicator, content width and a first version of the location step in Figma.</div></li>
+      <li><span class="when">November</span><div><b>Clickable prototype</b>An HTML prototype shared with the whole team for feedback.</div></li>
+      <li><span class="when">November</span><div><b>A step back</b>My first high-fidelity screens were too polished too early. I paused them, made greyscale wireframes and defined the fields per property type before continuing.</div></li>
+      <li><span class="when">Nov – Dec</span><div><b>Two feedback sessions</b>Walkthroughs with the team, followed by a PDF of the main flow they could review in their own time.</div></li>
+      <li><span class="when">December</span><div><b>Final design and handoff</b>Final screens in the design system, mobile for the main flow and a handoff page for developers.</div></li>
+    </ol>
+
+    <div class="text">
+      <h3>What the feedback changed</h3>
+      <ul class="plain">
+        <li>Rentals needed their own rules: no viewings, no image limit and more amenities.</li>
+        <li>Fields were missing, such as parking, EV charging and, for some countries, furnishing and tenure.</li>
+        <li>Tagging images by room wouldn’t work, since most listings arrive through the feed without tags.</li>
+        <li>A plot of land may have no address and needs its own headline.</li>
+        <li>“Your listing is ready for review” sounded too strict, so the wording changed.</li>
+      </ul>
+      <p style="margin-top:20px">I collected everything in one place in Figma, split into what I design, questions for the CEO, questions for the developers and what I find out myself.</p>
+    </div>
+
+    <figure>
+      <img src="mobile.webp" width="1349" height="940" loading="lazy" alt="Three mobile screens: the location step, the media step and the confirmation after publishing.">
+      <figcaption>The main flow on mobile. Brokers mostly work on desktop, but it should be possible to publish from a phone.</figcaption>
+    </figure>
+  </section>
+
+  <section class="block wrap">
+    <div class="text">
+      <h2>Where it stands</h2>
+    </div>
+    <div class="status">
+      <div><b>In development</b>Apartment for sale in Sweden, desktop and mobile. The developers started with this flow after the December review.</div>
+      <div><b>Designed</b>The other property types for sale, rentals, new-build projects, commercial property, drafts and error states.</div>
+      <div><b>Next</b>The variants for listings abroad, editing a published listing, and a short guide for brokers before launch.</div>
+    </div>
+  </section>
+
+  <section class="block wrap">
+    <div class="text">
+      <h2>What I learned</h2>
+      <h3>The right level of detail at the right time</h3>
+      <p>Going back from polished screens to wireframes and field tables saved a lot of rework later.</p>
+      <h3>A rule beats opinions</h3>
+      <p>“A field only exists if it’s shown or filterable” ended discussions that could otherwise have gone on for weeks.</p>
+      <h3>Use the team’s tools, not mine</h3>
+      <p>A clickable prototype and a PDF got far more feedback than a Figma link.</p>
+      <h3>Next time</h3>
+      <p>I would talk to brokers directly, especially those with homes abroad, and set up measurements before launch, such as time to publish, drop-off per step and support emails.</p>
+    </div>
+  </section>
+
+  <footer class="case wrap">
+    <a href="../../#projects"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>All projects</a>
+    <small>© 2026 Alban Fredriksson</small>
+  </footer>
+</main>
+
+</body>
+</html>
